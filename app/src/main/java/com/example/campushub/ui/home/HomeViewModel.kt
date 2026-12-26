@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -51,30 +52,16 @@ class HomeViewModel @Inject constructor(private val repository: EventsRepository
 
     init {
         viewModelScope.launch {
-            repository.getEvents().catch { exception->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = exception.localizedMessage?:"Failed to load events"
-                    )
+            repository.getEvents()
+                .combine(_searchQuery.debounce(300L).distinctUntilChanged()) { events, query ->
+                    if (query.isBlank()) events else events.filter { event ->
+                        event.title.contains(query, ignoreCase = true) ||
+                            event.location.contains(query, ignoreCase = true) ||
+                            event.category.contains(query, ignoreCase = true) ||
+                            event.description.contains(query, ignoreCase = true)
+                    }
                 }
-            }.collect{
-                cachedEvents->
-                _uiState.update {
-                    it.copy(
-                        events = cachedEvents
-                    )
-                }
-            }
-        }
-        viewModelScope.launch {
-            _searchQuery.debounce(300L).distinctUntilChanged().flatMapLatest { query->
-                if(query.isBlank()){
-                    repository.getEvents()
-                } else{
-                    repository.searchEvents(query)
-                }
-            }.catch {
+                .catch {
                     exception ->
                 _uiState.update {
                     it.copy(errorMessage = exception.localizedMessage ?: "Search failed")
@@ -82,7 +69,8 @@ class HomeViewModel @Inject constructor(private val repository: EventsRepository
             }.collect { events ->
                 _uiState.update {
                     it.copy(
-                        events = events
+                        events = events,
+                        isLoading = false
                     )
                 }
             }
@@ -95,7 +83,7 @@ class HomeViewModel @Inject constructor(private val repository: EventsRepository
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    isLoading = true,
+                    isLoading = it.events.isEmpty(),
                     errorMessage = null
                 )
             }
@@ -114,7 +102,7 @@ class HomeViewModel @Inject constructor(private val repository: EventsRepository
             ){
                 _uiState.update { it.copy(
                     isLoading = false,
-                    errorMessage = e.message?:"Unknown error"
+                    errorMessage = if (it.events.isEmpty()) e.message ?: "Could not refresh events" else null
                 ) }
             }
 

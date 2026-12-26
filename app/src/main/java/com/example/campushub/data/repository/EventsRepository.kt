@@ -13,6 +13,11 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
@@ -42,31 +47,50 @@ class EventsRepositoryImpl @Inject constructor(
     private val eventDao: EventDao,
     private val notificationRepository: NotificationRepository
 ) : EventsRepository{
-    override fun getEvents(): Flow<List<CampusEvent>> = callbackFlow{
-        val listener = firestore.collection("events").orderBy("timestamp", Query.Direction.DESCENDING).addSnapshotListener { snapshots, exception ->
-            if (exception!=null){
-                close(exception)
-                return@addSnapshotListener
+    // Room is the observable source for the list. Firestore updates its cache.
+    override fun getEvents(): Flow<List<CampusEvent>> = channelFlow {
+        launch {
+            observeRemoteEvents().retryWhen { _, attempt ->
+                delay(minOf(30_000L, 1_000L * (attempt.coerceAtMost(5) + 1)))
+                true
+            }.collect { events ->
+                eventDao.replaceEvents(events.map { it.toEntity() })
             }
-            val events = snapshots?.documents?.mapNotNull { documentSnapshot ->
-                documentSnapshot.toObject(CampusEvent::class.java)?.copy(id = documentSnapshot.id)
-            }?:emptyList()
-            trySend(events)
         }
+        eventDao.getEvents().collect { entities ->
+            send(entities.map { it.toCampusEvent() })
+        }
+    }
+
+    private fun observeRemoteEvents(): Flow<List<CampusEvent>> = callbackFlow {
+        val listener = firestore.collection("events")
+            .orderBy("timestamp", Query.Direction.DESCENDING)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    // Keep the Room cache available when Firestore is unreachable.
+                    close(error)
+                    return@addSnapshotListener
+                }
+                if (snapshot == null || snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites()) {
+                    return@addSnapshotListener
+                }
+                val events = snapshot.documents.mapNotNull { document ->
+                    document.toObject(CampusEvent::class.java)?.copy(id = document.id)
+                }
+                trySend(events)
+            }
         awaitClose { listener.remove() }
     }
 
     override suspend fun refreshEvents() {
-
-            val snapshot = firestore.collection("events").orderBy("timestamp", Query.Direction.DESCENDING).get().await()
-            val events = snapshot.documents.mapNotNull { documentSnapshot ->
-                documentSnapshot.toObject(CampusEvent::class.java)?.copy(id = documentSnapshot.id)
-            }
-            if (events.isNotEmpty()){
-                eventDao.insertEvents(events.map { it.toEntity() })
-            }
+        val snapshot = firestore.collection("events")
+            .orderBy("timestamp", Query.Direction.DESCENDING)
+            .get(Source.SERVER).await()
+        val events = snapshot.documents.mapNotNull { document ->
+            document.toObject(CampusEvent::class.java)?.copy(id = document.id)
+        }
+        eventDao.replaceEvents(events.map { it.toEntity() })
     }
-
 
     override fun getEventById(id: String): Flow<CampusEvent?> = callbackFlow {
         val listener = firestore.collection("events").document(id).addSnapshotListener { snapshot, exception ->
@@ -108,6 +132,7 @@ class EventsRepositoryImpl @Inject constructor(
             val authorName = user?.displayName?.ifBlank {
                 user.email?.substringBefore("@")
             } ?: "CampusHub User"
+            val timestamp = System.currentTimeMillis()
             val newEvent = hashMapOf(
                 "title" to title,
                 "date" to date,
@@ -117,7 +142,7 @@ class EventsRepositoryImpl @Inject constructor(
                 "imageUrl" to imageUrl,
                 "authorId" to (user?.uid ?: ""),
                 "authorName" to authorName,
-                "timestamp" to System.currentTimeMillis()
+                "timestamp" to timestamp
             )
             val docRef = firestore.collection("events").add(newEvent).await()
             eventDao.insertEvents(
@@ -131,7 +156,8 @@ class EventsRepositoryImpl @Inject constructor(
                         description = description,
                         imageUrl = imageUrl,
                         authorId = user?.uid ?: "",
-                        authorName = authorName
+                        authorName = authorName,
+                        timestamp = timestamp
                     ).toEntity()
                 )
             )

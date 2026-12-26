@@ -17,7 +17,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): CampusHubDatabase{
-        return Room.databaseBuilder(context, CampusHubDatabase::class.java,"campushub.db").build()
+        return Room.databaseBuilder(context, CampusHubDatabase::class.java,"campushub.db").addMigrations(CampusHubDatabase.MIGRATION_1_2).build()
     }
     @Provides
     fun provideEventDao(database: CampusHubDatabase): EventDao{
