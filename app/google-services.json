@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1017553294093",
+    "project_id": "campushub-fa20e",
+    "storage_bucket": "campushub-fa20e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1017553294093:android:cbe61af5dbe9a98c9bd644",
+        "android_client_info": {
+          "package_name": "com.example.campushub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCiKWW_PcY7T6D0IvTs-dkSToU3hHdo5lU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
