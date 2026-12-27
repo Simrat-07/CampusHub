@@ -59,7 +59,8 @@ class FeedRepositoryImpl @Inject constructor(
                 content = content,
                 timestamp = System.currentTimeMillis(),
                 likes = emptyList(),
-                imageUrl = imageUrl
+                imageUrl = imageUrl,
+                authorPhotoUrl = user.photoUrl?.toString()
             )
             docRef.set(newPost).await()
             val preview = content.trim().take(60).let {

@@ -295,6 +295,9 @@ fun FeedScreen(
                             items(uiState.posts, key = { it.id }) { post ->
                                 PostItem(
                                     post = post,
+                                    authorPhotoUrl = if (post.authorId == currentUserId)
+                                        viewModel.currentUserPhotoUrl ?: post.authorPhotoUrl
+                                    else post.authorPhotoUrl,
                                     isLiked = post.likes.contains(currentUserId),
                                     isAuthor = post.authorId == currentUserId,
                                     onLikeClick = { viewModel.toggleLike(post) },
@@ -334,7 +337,8 @@ fun PostItem(
     onLikeClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onCommentClick: () -> Unit = {},
-    onImageClick: (String) -> Unit = {}
+    onImageClick: (String) -> Unit = {},
+    authorPhotoUrl: String? = post.authorPhotoUrl
 ) {
     val authorName = post.authorName.ifBlank { post.authorEmail.substringBefore("@").replaceFirstChar { it.uppercase() } }
 
@@ -361,7 +365,7 @@ fun PostItem(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ProfileAvatar(
-                        photoUrl = null,
+                        photoUrl = authorPhotoUrl,
                         name = authorName,
                         size = 38.dp
                     )

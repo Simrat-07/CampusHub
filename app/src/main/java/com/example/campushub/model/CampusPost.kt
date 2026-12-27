@@ -8,5 +8,6 @@ data class CampusPost(
     val content: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     val likes: List<String> = emptyList(),
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val authorPhotoUrl: String? = null
 )

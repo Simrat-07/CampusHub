@@ -40,6 +40,7 @@ class FeedViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(FeedUiState())
     val uiState : StateFlow<FeedUiState> = _uiState.asStateFlow()
     val currentUserId: String? get() = auth.currentUser?.uid
+    val currentUserPhotoUrl: String? get() = auth.currentUser?.photoUrl?.toString()
     private var commentsJob: Job?=null
     init {
         observePosts()
