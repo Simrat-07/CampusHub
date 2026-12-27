@@ -2,7 +2,6 @@ package com.example.campushub.data.repository
 
 import android.content.Context
 import android.net.Uri
-import com.example.campushub.Secrets.API_KEY
 import com.google.firebase.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +28,7 @@ class ImageUploadRepository @Inject constructor(
         val imageBytes = inputStream.readBytes()
         inputStream.close()
         val requestBody = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("image","upload.jpg",imageBytes.toRequestBody("image/jpg".toMediaTypeOrNull())).build()
-        val request = Request.Builder().url("https://api.imgbb.com/1/upload?key=${API_KEY}").post(requestBody).build()
+        val request = Request.Builder().url("https://spring-rice-c315.simrat-pal07.workers.dev").post(requestBody).build()
         val response = okHttpClient.newCall(request).execute()
         val responseBody = response.body?.string()?:throw Exception("Empy response from ImgBB")
         if(!response.isSuccessful){

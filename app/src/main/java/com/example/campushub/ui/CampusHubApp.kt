@@ -58,13 +58,21 @@ fun CampusHubApp(modifier: Modifier = Modifier,authViewModel: AuthViewModel = hi
             if (showBottomBar){
                 BottomNavigationBar(
                     currentRoute = currentRoute,
-                    onNavigate = {route->
-                        navController.navigate(route){
-                            popUpTo(Screen.Home.route) {
-                                saveState = true
+                    onNavigate = { route ->
+                        if (route == Screen.Home.route) {
+                            if (currentRoute != Screen.Home.route &&
+                                !navController.popBackStack(Screen.Home.route, false)
+                            ) {
+                                navController.navigate(Screen.Home.route) {
+                                    launchSingleTop = true
+                                }
                             }
-                            launchSingleTop = true
-                            restoreState = true
+                        } else {
+                            navController.navigate(route) {
+                                popUpTo(Screen.Home.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     }
 

@@ -141,7 +141,6 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 20.dp)
         ) {
             if (uiState.isLoading) {
                 Box(
@@ -152,7 +151,9 @@ fun HomeScreen(
                 }
             } else if (uiState.errorMessage != null) {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -168,7 +169,9 @@ fun HomeScreen(
                 }
             } else {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -186,7 +189,11 @@ fun HomeScreen(
                         )
                     }
                     IconButton(onClick = onProfileClick) {
-                        ProfileAvatar(photoUrl = authViewModel.currentUserPhotoUrl, size = 60.dp)
+                        ProfileAvatar(
+                            photoUrl = authViewModel.currentUserPhotoUrl,
+                            name = authViewModel.currentUserName,
+                            size = 40.dp
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -195,7 +202,9 @@ fun HomeScreen(
                     onValueChange = {
                         viewModel.onSearchQueryChanged(it)
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
                     placeholder = { Text("Search events...") },
                     leadingIcon = {
                         Icon(
@@ -208,8 +217,9 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
                 LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp)
+                    contentPadding = PaddingValues(horizontal = 20.dp)
                 ) {
                     items(uiState.categories) { category ->
                         FilterChip(
@@ -234,7 +244,8 @@ fun HomeScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f),
+                            .weight(1f)
+                            .padding(horizontal = 20.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -257,7 +268,7 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .weight(1f),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(vertical = 16.dp)
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)
                     ) {
                         items(filteredEvents, key = { it.id }) { event ->
                             ElevatedCard(

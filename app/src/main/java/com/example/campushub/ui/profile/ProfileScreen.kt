@@ -55,10 +55,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -127,7 +129,11 @@ fun ProfileScreen(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    ProfileAvatar(photoUrl = uiState.photoUrl, size = 100.dp)
+                    ProfileAvatar(
+                        photoUrl = uiState.photoUrl,
+                        name = uiState.name,
+                        size = 100.dp
+                    )
                     TextButton(
                         enabled = !uiState.isSaving,
                         onClick = {
@@ -610,7 +616,14 @@ fun ProfileStat(
 }
 
 @Composable
-fun ProfileAvatar(photoUrl: String?, size: androidx.compose.ui.unit.Dp) {
+fun ProfileAvatar(
+    photoUrl: String?,
+    size: androidx.compose.ui.unit.Dp,
+    name: String = "",
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
+) {
+    val initial = name.trim().firstOrNull()?.uppercase()
     if (!photoUrl.isNullOrBlank()) {
         AsyncImage(
             model = photoUrl,
@@ -618,17 +631,31 @@ fun ProfileAvatar(photoUrl: String?, size: androidx.compose.ui.unit.Dp) {
             modifier = Modifier.size(size).clip(CircleShape),
             contentScale = ContentScale.Crop
         )
+    } else if (initial != null) {
+        Box(
+            modifier = Modifier
+                .size(size)
+                .background(containerColor, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = initial,
+                fontWeight = FontWeight.Bold,
+                fontSize = (size.value * 0.42f).sp,
+                color = contentColor
+            )
+        }
     } else {
         Box(
             modifier = Modifier.size(size)
-                .background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape),
+                .background(containerColor, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Default.Person,
                 contentDescription = "Default profile picture",
                 modifier = Modifier.size(size * 0.52f),
-                tint = MaterialTheme.colorScheme.primary
+                tint = contentColor
             )
         }
     }

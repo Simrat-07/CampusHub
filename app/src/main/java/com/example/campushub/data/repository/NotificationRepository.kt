@@ -37,6 +37,8 @@ interface NotificationRepository {
         deduplicationKey: String? = null
     )
 
+    suspend fun removeEventNotifications(eventId: String)
+
     suspend fun markAsRead(notificationId: String)
     suspend fun markAllAsRead(notificationIds: List<String>)
 }
@@ -47,7 +49,9 @@ class NotificationRepositoryImpl @Inject constructor(
     private val auth: FirebaseAuth
 ) : NotificationRepository {
     override fun getNotifications(): Flow<List<CampusNotification>> = callbackFlow {
-        val currentUserId = auth.currentUser?.uid
+        val currentUser = auth.currentUser
+        val currentUserId = currentUser?.uid
+        val accountCreatedAt = currentUser?.metadata?.creationTimestamp ?: 0L
         if (currentUserId == null) {
             trySend(emptyList())
             close()
@@ -66,14 +70,16 @@ class NotificationRepositoryImpl @Inject constructor(
                         documentSnapshot.toObject(CampusNotification::class.java)
                             ?.copy(id = documentSnapshot.id)
                     }.filter { notification ->
-                        (notification.recipientId == currentUserId || notification.recipientId == "ALL") && notification.senderId != currentUserId
+                        (notification.recipientId == currentUserId || notification.recipientId == "ALL") &&
+                            notification.senderId != currentUserId && notification.timestamp >= accountCreatedAt
                     }
                     if (!isInitialSnapshot) {
                         snapshots.documentChanges.filter { it.type == DocumentChange.Type.ADDED }
                             .forEach { change ->
                                 val notif = change.document.toObject(CampusNotification::class.java)
                                 val isForMe =
-                                    (notif.recipientId == currentUserId || notif.recipientId == "ALL") && notif.senderId != currentUserId
+                                    (notif.recipientId == currentUserId || notif.recipientId == "ALL") &&
+                                        notif.senderId != currentUserId && notif.timestamp >= accountCreatedAt
                                 val isUnread = !notif.readBy.contains(currentUserId)
                                 if (isForMe && isUnread) {
                                     showLocalNotification(
@@ -130,6 +136,17 @@ class NotificationRepositoryImpl @Inject constructor(
             }
         } catch (e: Exception) {
             Log.e("Notifications", "Failed to send notification: ${e.message}")
+        }
+    }
+
+    override suspend fun removeEventNotifications(eventId: String) {
+        val notifications = firestore.collection("notifications")
+            .whereEqualTo("targetRoute", "event_detail/$eventId")
+            .get().await()
+        notifications.documents.chunked(450).forEach { documents ->
+            val batch = firestore.batch()
+            documents.forEach { batch.delete(it.reference) }
+            batch.commit().await()
         }
     }
 

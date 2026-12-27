@@ -48,12 +48,7 @@ class AuthViewModel @Inject constructor(
     fun signOut(){
         authRepository.signOut()
     }
-    fun signIn(email: String, password: String, username: String) {
-        val normalized = username.trim().lowercase(java.util.Locale.ROOT)
-        if (normalized.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Enter your username") }
-            return
-        }
+    fun signIn(email: String, password: String) {
         if (email.isBlank() || password.isBlank()) {
             _uiState.update { it.copy(errorMessage = "Email and password cannot be empty") }
             return
@@ -61,26 +56,8 @@ class AuthViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val result = authRepository.signIn(email.trim(), password)
-            result.onSuccess {
-                try {
-                    val saved = usernameRepository.getUsername()
-                    when {
-                        saved.isNullOrBlank() -> {
-                            claimUsername(normalized)
-                        }
-                        saved != normalized -> {
-                            authRepository.signOut()
-                            _uiState.update { it.copy(isLoading = false, errorMessage = "Username does not match this account") }
-                        }
-                        else -> _uiState.update { it.copy(isLoading = false, isSuccess = true) }
-                    }
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    authRepository.signOut()
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Could not verify username") }
-                }
+            authRepository.signIn(email.trim(), password).onSuccess {
+                _uiState.update { it.copy(isLoading = false, isSuccess = true) }
             }.onFailure { error ->
                 _uiState.update {
                     it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Authentication failed")

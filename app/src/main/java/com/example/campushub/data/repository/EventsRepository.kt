@@ -176,6 +176,13 @@ class EventsRepositoryImpl @Inject constructor(
     override suspend fun deleteEvent(eventId: String): Result<Unit> {
         return try {
             firestore.collection("events").document(eventId).delete().await()
+            try {
+                notificationRepository.removeEventNotifications(eventId)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("EventsRepository", "Event deleted; notification cleanup failed", e)
+            }
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)

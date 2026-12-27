@@ -96,6 +96,14 @@ fun EventDetailScreen(onBackClick:()-> Unit, viewModel: EventDetailViewModel = h
         }
     ) { innerPadding ->
         when {
+            uiState.isDeleting -> {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
             uiState.isLoading -> {
                 Box(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
@@ -352,6 +360,16 @@ fun EventDetailScreen(onBackClick:()-> Unit, viewModel: EventDetailViewModel = h
                 }
             }
         }
+    }
+    uiState.deleteError?.let { message ->
+        AlertDialog(
+            onDismissRequest = { viewModel.clearDeleteError() },
+            title = { Text("Could not delete event") },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.clearDeleteError() }) { Text("OK") }
+            }
+        )
     }
     if (showDeleteConfirmDialog) {
         AlertDialog(

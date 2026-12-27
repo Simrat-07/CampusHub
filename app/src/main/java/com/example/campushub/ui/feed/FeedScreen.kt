@@ -51,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -78,6 +79,7 @@ import com.example.campushub.model.PostComment
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
+import com.example.campushub.ui.profile.ProfileAvatar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -227,6 +229,7 @@ fun FeedScreen(
                         tint = if (showImageInput) MaterialTheme.colorScheme.primary else Color.Gray
                     )
                 }
+                val canSend = (postText.isNotBlank() || imageUrlText.isNotBlank() || selectedImageUri != null) && !uiState.isPosting
                 IconButton(
                     onClick = {
                         viewModel.createPost(
@@ -240,7 +243,7 @@ fun FeedScreen(
                             selectedImageUri = null
                         }
                     },
-                    enabled = (postText.isNotBlank() || imageUrlText.isNotBlank() || selectedImageUri != null) && !uiState.isPosting
+                    enabled = canSend
                 ) {
                     if (uiState.isPosting) {
                         CircularProgressIndicator(
@@ -251,7 +254,7 @@ fun FeedScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = "Send",
-                            tint = if (postText.isNotBlank()) MaterialTheme.colorScheme.primary else Color.Gray
+                            tint = if (canSend) MaterialTheme.colorScheme.primary else Color.Gray
                         )
                     }
                 }
@@ -261,7 +264,7 @@ fun FeedScreen(
 
             if (uiState.isLoading) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
@@ -270,14 +273,19 @@ fun FeedScreen(
                 PullToRefreshBox(
                     isRefreshing = uiState.isRefreshing,
                     onRefresh = { viewModel.refreshPosts() },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxWidth().weight(1f)
                 ) {
                     if (uiState.posts.isEmpty()) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("No posts yet. Be the first to share something!", color = Color.Gray)
+                            Text(
+                                "No posts yet. Be the first to share something!",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 24.dp)
+                            )
                         }
                     } else {
                         LazyColumn(
@@ -329,7 +337,6 @@ fun PostItem(
     onImageClick: (String) -> Unit = {}
 ) {
     val authorName = post.authorName.ifBlank { post.authorEmail.substringBefore("@").replaceFirstChar { it.uppercase() } }
-    val initial = authorName.firstOrNull()?.uppercase() ?: "S"
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -353,20 +360,11 @@ fun PostItem(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        modifier = Modifier.size(38.dp),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = initial,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontSize = 16.sp
-                            )
-                        }
-                    }
+                    ProfileAvatar(
+                        photoUrl = null,
+                        name = authorName,
+                        size = 38.dp
+                    )
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
@@ -621,27 +619,19 @@ fun CommentItem(
     val displayName = comment.authorName.ifBlank {
         comment.authorEmail.substringBefore("@").replaceFirstChar { it.uppercase() }
     }
-    val initial = displayName.firstOrNull()?.uppercase() ?: "U"
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = if (isReply) 36.dp else 0.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Surface(
-            modifier = Modifier.size(if (isReply) 28.dp else 34.dp),
-            shape = CircleShape,
-            color = if (isReply) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = initial,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = if (isReply) 12.sp else 14.sp,
-                    color = if (isReply) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-        }
+        ProfileAvatar(
+            photoUrl = null,
+            name = displayName,
+            size = if (isReply) 28.dp else 34.dp,
+            containerColor = if (isReply) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
+            contentColor = if (isReply) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
+        )
         Spacer(modifier = Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

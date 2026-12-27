@@ -82,20 +82,22 @@ fun LoginScreen(
             )
 
             Spacer(modifier = Modifier.height(24.dp))
-            Spacer(modifier = Modifier.height(12.dp))
-            OutlinedTextField(
-                value = username,
-                onValueChange = { username = it },
-                label = { Text("Username") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.AlternateEmail,
-                        contentDescription = null
-                    )
-                },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(0.9f)
-            )
+            if (isSignUpMode) {
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = username,
+                    onValueChange = { username = it },
+                    label = { Text("Username") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.AlternateEmail,
+                            contentDescription = null
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(0.9f)
+                )
+            }
             Spacer(modifier = Modifier.height(12.dp))
 
             OutlinedTextField(
@@ -216,7 +218,7 @@ fun LoginScreen(
                     if (isSignUpMode) {
                         viewModel.signUp(email, password, username)
                     } else {
-                        viewModel.signIn(email, password, username)
+                        viewModel.signIn(email, password)
                     }
                 },
                 enabled = !uiState.isLoading,
