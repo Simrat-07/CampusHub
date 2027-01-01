@@ -190,16 +190,6 @@ CampusHub/
 | Profile | Profile editing, statistics, and activity |
 | Notifications | Notification history and read status |
 
-## Screenshots
-
-| Home | Event Details |
-|---|---|
-| Add screenshot | Add screenshot |
-
-| Feed | Profile |
-|---|---|
-| Add screenshot | Add screenshot |
-
 ## Getting Started
 
 ### Prerequisites
