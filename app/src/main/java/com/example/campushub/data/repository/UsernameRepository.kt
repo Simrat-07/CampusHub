@@ -11,11 +11,6 @@ class UsernameRepository @Inject constructor(
     private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore
 ) {
-    suspend fun getUsername(): String? {
-        val uid = auth.currentUser?.uid ?: return null
-        return firestore.collection("users").document(uid).get().await()
-            .getString("username")
-    }
 
     suspend fun claim(rawName: String): Result<String> {
         val name = rawName.trim().lowercase(java.util.Locale.ROOT)

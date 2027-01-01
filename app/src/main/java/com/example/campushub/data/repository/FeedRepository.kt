@@ -71,7 +71,8 @@ class FeedRepositoryImpl @Inject constructor(
                 type = "NEW_POST",
                 title =  "New Campus Post 📝",
                 message = "$realName:$preview",
-                targetRoute = "feed"
+                targetRoute = "feed",
+                postId = docRef.id
             )
             Result.success(Unit)
         } catch (e: Exception){
@@ -98,7 +99,8 @@ class FeedRepositoryImpl @Inject constructor(
                     type = "LIKE",
                     title = "New Like ❤️",
                     message = "$likerName liked your post",
-                    targetRoute = "feed"
+                    targetRoute = "feed",
+                    postId = post.id
                 )
             }
             Result.success(Unit)
@@ -110,6 +112,13 @@ class FeedRepositoryImpl @Inject constructor(
     override suspend fun deletePost(postId: String): Result<Unit> {
         return try {
             firestore.collection("posts").document(postId).delete().await()
+            try {
+                notificationRepository.removePostNotifications(postId)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("FeedRepository", "Post deleted; notification cleanup failed", e)
+            }
             Result.success(Unit)
         }catch (e: Exception){
             Result.failure(e)
@@ -168,7 +177,8 @@ class FeedRepositoryImpl @Inject constructor(
                         type = "REPLY",
                         title = "New Reply ↩️",
                         message = "$realName replied: \"$snippet\"",
-                        targetRoute = "feed"
+                        targetRoute = "feed",
+                        postId = postId
                     )
                 }
             } else{
@@ -180,7 +190,8 @@ class FeedRepositoryImpl @Inject constructor(
                         type = "COMMENT",
                         title = "New Comment 💬",
                         message = "$realName commented: \"$snippet\"",
-                        targetRoute = "feed"
+                        targetRoute = "feed",
+                        postId = postId
                     )
                 }
             }

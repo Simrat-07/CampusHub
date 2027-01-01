@@ -33,7 +33,6 @@ class AuthViewModel @Inject constructor(
     val currentUserName: String
         get() = authRepository.currentUserName
     val currentUserPhotoUrl: String? get() = authRepository.currentUser?.photoUrl?.toString()
-    val currentUserEmail : String? get() = authRepository.currentUser?.email
     private suspend fun claimUsername(username: String) {
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         usernameRepository.claim(username).onSuccess {

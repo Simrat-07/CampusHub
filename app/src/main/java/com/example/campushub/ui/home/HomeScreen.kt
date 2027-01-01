@@ -1,6 +1,5 @@
 package com.example.campushub.ui.home
 
-import android.graphics.drawable.Icon
 import android.net.Uri
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -30,14 +29,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.DynamicFeed
-import androidx.compose.material.icons.filled.ExitToApp
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -46,7 +40,6 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,8 +54,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,28 +65,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import com.example.campushub.data.local.ThemePreferences
-import com.example.campushub.model.CampusEvent
 import com.example.campushub.ui.auth.AuthViewModel
-import kotlinx.coroutines.launch
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.background
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CardDefaults
 import com.example.campushub.ui.profile.ProfileAvatar
 import com.example.campushub.ui.feed.FullscreenImagePreviewDialog
-import com.example.campushub.ui.notifications.NotificationViewModel
 
 
 @Composable
@@ -349,7 +328,6 @@ fun HomeScreen(
 
         if (showCreateEventSheet) {
             CreateEventBottomSheet(
-                categories = uiState.categories.filter { it != "ALL" },
                 isSubmitting = uiState.isCreatingEvent,
                 onDismiss = { showCreateEventSheet = false },
                 onCreateEvent = { title, date, location, category, description, posterUri ->
@@ -371,7 +349,6 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateEventBottomSheet(
-    categories: List<String>,
     isSubmitting: Boolean,
     onDismiss: () -> Unit,
     onCreateEvent: (title: String, date: String, location: String, category: String, description: String, posterUri: Uri?) -> Unit

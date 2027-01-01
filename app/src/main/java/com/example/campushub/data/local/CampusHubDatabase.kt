@@ -1,8 +1,6 @@
 package com.example.campushub.data.local
 
-import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -23,19 +21,6 @@ abstract class CampusHubDatabase : RoomDatabase(){
                 db.execSQL("ALTER TABLE events ADD COLUMN authorName TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE events ADD COLUMN timestamp INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE events ADD COLUMN attendeesJson TEXT NOT NULL DEFAULT '[]'")
-            }
-        }
-
-        @Volatile
-        private var Instance : CampusHubDatabase?=null
-        fun getDatabase(context: Context): CampusHubDatabase{
-            return Instance?:synchronized(this){
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    CampusHubDatabase::class.java,"campushub.db"
-                ).addMigrations(MIGRATION_1_2).build()
-                Instance=instance
-                instance
             }
         }
     }

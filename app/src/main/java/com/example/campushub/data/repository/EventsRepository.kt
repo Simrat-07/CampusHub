@@ -3,23 +3,19 @@ package com.example.campushub.data.repository
 import com.example.campushub.data.local.EventDao
 import com.example.campushub.data.local.toCampusEvent
 import com.example.campushub.data.local.toEntity
-import com.example.campushub.data.network.CampusHubAPIService
-import com.example.campushub.data.network.toCampusEvent
-import com.example.campushub.data.network.toEventEntity
 import com.example.campushub.model.CampusEvent
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.retryWhen
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.launch
 import com.google.firebase.firestore.Source
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -29,7 +25,6 @@ interface EventsRepository {
     suspend fun refreshEvents()
 
     fun getEventById(id: String): Flow<CampusEvent?>
-    fun searchEvents(query : String): Flow<List<CampusEvent>>
     suspend fun createEvent(
         title: String,
         date: String,
@@ -106,17 +101,6 @@ class EventsRepositoryImpl @Inject constructor(
             }
         }
         awaitClose { listener.remove() }
-    }
-
-    override fun searchEvents(query: String): Flow<List<CampusEvent>> {
-        return getEvents().map { events ->
-            events.filter { event ->
-                event.title.contains(query, ignoreCase = true) ||
-                        event.location.contains(query, ignoreCase = true) ||
-                        event.category.contains(query, ignoreCase = true) ||
-                        event.description.contains(query, ignoreCase = true)
-            }
-        }
     }
 
     override suspend fun createEvent(

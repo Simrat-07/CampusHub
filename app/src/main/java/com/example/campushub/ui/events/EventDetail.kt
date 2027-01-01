@@ -1,6 +1,5 @@
 package com.example.campushub.ui.events
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Button
@@ -43,23 +41,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
+import com.example.campushub.ui.feed.FullscreenImagePreviewDialog
 import com.example.campushub.ui.home.getEventBannerUrl
-import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun EventDetailScreen(onBackClick:()-> Unit, viewModel: EventDetailViewModel = hiltViewModel()) {
@@ -314,49 +308,10 @@ fun EventDetailScreen(onBackClick:()-> Unit, viewModel: EventDetailViewModel = h
                     }
                 }
                 if (showFullPoster) {
-                    Dialog(
-                        onDismissRequest = { showFullPoster = false },
-                        properties = DialogProperties(usePlatformDefaultWidth = false)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.94f))
-                                .clickable { showFullPoster = false },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            IconButton(
-                                onClick = { showFullPoster = false },
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(top = 40.dp, end = 16.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Close",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(30.dp)
-                                )
-                            }
-                            SubcomposeAsyncImage(
-                                model = ImageRequest.Builder(LocalContext.current)
-                                    .data(posterUrl)
-                                    .crossfade(true)
-                                    .build(),
-                                contentDescription = "Full Poster",
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                loading = {
-                                    CircularProgressIndicator(color = Color.White)
-                                }
-                            )
-                        }
-
-
-                    }
-
+                    FullscreenImagePreviewDialog(
+                        imageUrl = posterUrl,
+                        onDismiss = { showFullPoster = false }
+                    )
                 }
             }
         }

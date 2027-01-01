@@ -34,10 +34,12 @@ interface NotificationRepository {
         title: String,
         message: String,
         targetRoute: String,
-        deduplicationKey: String? = null
+        deduplicationKey: String? = null,
+        postId: String = ""
     )
 
     suspend fun removeEventNotifications(eventId: String)
+    suspend fun removePostNotifications(postId: String)
 
     suspend fun markAsRead(notificationId: String)
     suspend fun markAllAsRead(notificationIds: List<String>)
@@ -103,7 +105,8 @@ class NotificationRepositoryImpl @Inject constructor(
         title: String,
         message: String,
         targetRoute: String,
-        deduplicationKey: String?
+        deduplicationKey: String?,
+        postId: String
     ) {
         try {
             val user = auth.currentUser ?: return
@@ -122,6 +125,7 @@ class NotificationRepositoryImpl @Inject constructor(
                 title = title,
                 message = message,
                 targetRoute = targetRoute,
+                postId = postId,
                 timestamp = System.currentTimeMillis(),
                 readBy = emptyList()
             )
@@ -142,6 +146,17 @@ class NotificationRepositoryImpl @Inject constructor(
     override suspend fun removeEventNotifications(eventId: String) {
         val notifications = firestore.collection("notifications")
             .whereEqualTo("targetRoute", "event_detail/$eventId")
+            .get().await()
+        notifications.documents.chunked(450).forEach { documents ->
+            val batch = firestore.batch()
+            documents.forEach { batch.delete(it.reference) }
+            batch.commit().await()
+        }
+    }
+
+    override suspend fun removePostNotifications(postId: String) {
+        val notifications = firestore.collection("notifications")
+            .whereEqualTo("postId", postId)
             .get().await()
         notifications.documents.chunked(450).forEach { documents ->
             val batch = firestore.batch()

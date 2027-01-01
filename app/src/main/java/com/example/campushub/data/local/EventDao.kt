@@ -23,10 +23,4 @@ interface EventDao {
         clearAllEvents()
         if (events.isNotEmpty()) insertEvents(events)
     }
-
-    @Query("SELECT * FROM events WHERE id = :id")
-    fun getEventById(id:String): Flow<EventEntity?>
-
-    @Query("SELECT * FROM events WHERE title LIKE '%' || :query || '%'")
-    fun searchEvents(query: String) : Flow<List<EventEntity>>
 }

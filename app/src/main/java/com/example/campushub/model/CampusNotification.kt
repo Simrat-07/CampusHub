@@ -9,6 +9,7 @@ data class CampusNotification(
     val title: String = "",
     val message: String = "",
     val targetRoute: String = "",
+    val postId: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     val readBy: List<String> = emptyList()
 )

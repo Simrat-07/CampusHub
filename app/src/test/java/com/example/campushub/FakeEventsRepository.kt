@@ -23,14 +23,6 @@ class FakeEventsRepository : EventsRepository{
         }
     }
 
-    override fun searchEvents(query: String): Flow<List<CampusEvent>> {
-        return eventsFlow.map { list->
-            list.filter {
-                it.title.contains(query, ignoreCase = true)
-            }
-        }
-    }
-
     override fun getEventById(id: String): Flow<CampusEvent?> {
         return eventsFlow.map { list->
             list.find { it.id==id }
