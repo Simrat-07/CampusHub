@@ -68,7 +68,6 @@ CampusHub is an Android campus community application built with Kotlin, Jetpack 
 | ImgBB | Image uploads |
 | WorkManager | Periodic event synchronization |
 | Firebase Cloud Messaging | Push notification reception |
-| Retrofit | REST API integration layer |
 | OkHttp | HTTP communication |
 | Kotlin Serialization | JSON serialization |
 | JUnit | Unit testing |
@@ -150,7 +149,6 @@ CampusHub/
 │   │   │   ├── java/com/example/campushub/
 │   │   │   │   ├── data/
 │   │   │   │   │   ├── local/
-│   │   │   │   │   ├── network/
 │   │   │   │   │   └── repository/
 │   │   │   │   ├── di/
 │   │   │   │   ├── model/
